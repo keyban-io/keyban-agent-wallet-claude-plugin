@@ -2,7 +2,7 @@
   "mcpServers": {
     "agent-wallet": {
       "command": "npx",
-      "args": ["-y", "@keyban/cli@0.9.0", "mcp"]
+      "args": ["-y", "@keyban/cli@0.10.0", "mcp"]
     }
   }
 }

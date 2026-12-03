@@ -1,12 +1,12 @@
 ---
 name: keyban-agent-wallet
-description: Operate a Keyban Agent Wallet, an AI agent's own USDC wallet whose spending policy is enforced server-side, through the local agent wallet MCP. Use when the user wants an agent to pay online services through x402, check its balance, spending or limits, when a payment waits for a human or is refused by the policy, or to draft and run a mission. Also the starting point for a user with no Keyban account or no wallet yet, since it says what the user does first and how the wallet gets installed. Creating the wallet is the dashboard, or keyban admin new-wallet once the user has run keyban admin login.
+description: Operate a Keyban Agent Wallet, an AI agent's own wallet whose spending policy is enforced server-side, through the local agent wallet MCP. Use when the user wants an agent to pay online services through x402, check its balance, spending or limits, when a payment waits for a human or is refused by the policy, or to draft and run a mission. Also the starting point for a user with no Keyban account or no wallet yet, since it says what the user does first and how the wallet gets installed. Creating the wallet is the dashboard, or keyban admin new-wallet once the user has run keyban admin login.
 ---
 
 # Keyban Agent Wallet
 
-A Keyban Agent Wallet is a smart account owned by one AI agent. It holds USDC
-and pays online services that charge through x402, or sends USDC to addresses.
+A Keyban Agent Wallet is an account owned by one AI agent. It holds funds
+and pays online services that charge through x402.
 Keyban checks every spend against the policy the user set, before it signs:
 per-payment cap, daily, weekly and monthly budgets, destination rules, and a
 threshold above which a human must approve. The key is a threshold key: one
@@ -16,10 +16,10 @@ being authenticated on Keyban, and Keyban co-signs only what the policy allows.
 ## Words used here
 
 - **x402**: a payment protocol over HTTP. A service answers `402 Payment
-  Required` with a price, the wallet pays it in USDC, and the service then
+  Required` with a price, the wallet pays it, and the service then
   serves its response.
-- **Smart account**: the wallet is a contract on the blockchain that holds the
-  USDC. The threshold key signs for it.
+- **Account**: the wallet is an account whose funds move only when the
+  threshold key signs.
 - **Intent**: Keyban's record of one payment request, from the policy check to
   its settlement. A payment held for a human carries an `intentId`.
 - **Owner, Admin, operator**: Owner and Admin are roles in the organization.
@@ -36,7 +36,7 @@ being authenticated on Keyban, and Keyban co-signs only what the policy allows.
 
 ## One MCP server, two sets of tools
 
-The local server, `npx -y @keyban/cli@0.9.0 mcp`, serves the wallet tools and,
+The local server, `npx -y @keyban/cli@0.10.0 mcp`, serves the wallet tools and,
 when the user has signed in, the admin tools:
 
 | | Admin tools | Wallet tools |
@@ -154,9 +154,9 @@ API key and a one-shot invite key.
 Funding is a human action: no tool of either server adds funds. It is not
 needed for a payment the Keyban welcome offer covers (see "Welcome offer").
 
-USDC on the wallet's network, sent to the address from
+Funds in the wallet's currency, on its network, sent to the address from
 `agent-wallet:get_account_info`. The wallet page in the dashboard also offers a
-card top-up (Base mainnet only, 5 to 999 EUR per purchase) and a top-up request
+card top-up (`BaseMainnet` wallets only, 5 to 999 EUR per purchase) and a top-up request
 to a teammate.
 
 The organization must also have accepted Keyban's terms (the guided setup shows
@@ -165,16 +165,15 @@ welcome offer cannot pay (`policy/terms-not-accepted`).
 
 ## Networks and what the wallet can pay
 
-- The token is USDC, and only USDC.
-- x402 payments work on Base mainnet (`BaseMainnet`) and XDC mainnet
-  (`XdcMainnet`).
+- The wallet pays in one currency only, the one `agent-wallet:balance` shows.
+- x402 payments work on the `BaseMainnet` and `XdcMainnet` networks.
 - The wallet pays only on its own network, the one `agent-wallet:get_account_info`
-  shows: a service whose offer is on another chain or in another asset cannot
+  shows: a service whose offer is on another network or in another currency cannot
   be paid by this wallet.
 - Only the `exact` x402 scheme is supported: a service that offers only `upto`
   cannot be paid yet.
-- Card top-ups and the welcome offer: Base mainnet only.
-- No native token is needed: Keyban's relayer pays the gas of a USDC transfer,
+- Card top-ups and the welcome offer: `BaseMainnet` only.
+- The wallet needs nothing else to pay fees: Keyban pays the network fee of a transfer,
   and the seller's facilitator that of an x402 payment.
 - `KEYBAN_NETWORK` is an entry of the wallet's own file, written when the
   wallet is installed. The server reads no wallet setting from its environment
@@ -189,7 +188,7 @@ A new organization's first payments may be covered by a Keyban welcome offer.
   what is left of it. On first use, report it with the balance, and do not say
   the wallet needs funding while the offer has an amount left that covers the
   payment. The offer pays a payment only when its whole price fits in what is
-  left, so a wallet holding 0 USDC can still pay that much; a costlier payment
+  left, so an empty wallet can still pay that much; a costlier payment
   is paid entirely from the wallet, never split. When the offer can no longer
   cover a payment, `agent-wallet:x402_pay` pays from the wallet on its own;
   nothing to do.
@@ -214,8 +213,7 @@ A new organization's first payments may be covered by a Keyban welcome offer.
 
   A service listed "via" a gateway (e.g. Orthogonal) is paid the same way: the
   gateway collects the payment and calls the provider for you.
-- No wallet tool sends USDC to an address. Sending it is the user's act, from a
-  shell: `keyban wallet transfer-usdc --to <address> --value <amount in USDC>`.
+- No wallet tool sends funds to an address.
 
 The policy is the user's authorization: do not ask the user to confirm a payment
 the policy allows.
@@ -245,9 +243,10 @@ registers nothing, and the tools you call keep their names.
 An agent with a shell and no MCP server (a Claude managed agent, for one) drives
 the same tools as `keyban wallet <tool>` subcommands, the tool's name in
 kebab-case (`x402_pay` is `keyban wallet x402-pay`):
-`npx -y @keyban/cli@0.9.0 wallet --help` lists them, and
+`npx -y @keyban/cli@0.10.0 wallet --help` lists them, and
 `keyban wallet get-wallet-instructions` prints this guide. The wallet driven is
-the default one, or the file `KEYBAN_WALLET_PATH` names.
+the default one, or the file `KEYBAN_WALLET_PATH` names, or, for one command,
+the file `keyban --wallet-path <file> wallet …` names.
 
 ## When a human must approve
 
@@ -286,12 +285,12 @@ the held answer.
 
 ## When the wallet is empty
 
-The policy does not read balances, so a wallet without enough USDC is not
+The policy does not read balances, so a wallet without enough funds is not
 refused with a `policy/…` reason: the payment passes the policy and fails when
 it is settled. `agent-wallet:x402_pay` then reports the payment as rejected,
-and typically adds the wallet's USDC next to the amount required (`INSUFFICIENT`). Read
+and typically adds the wallet's balance next to the amount required (`INSUFFICIENT`). Read
 `agent-wallet:balance`, tell the user how much is missing, and that the wallet
-needs USDC on its network, sent to the address from
+needs funds on its network, sent to the address from
 `agent-wallet:get_account_info` (see "Fund the wallet"). Do not retry in a
 loop, and never split the payment.
 
@@ -534,7 +533,7 @@ that payment.
 | `policy/transaction-quota-reached` | the organization's monthly transaction quota (its plan) is used up — for every wallet of the organization, until the 1st of next month (UTC) | do not retry; ask an Owner or Admin to upgrade the plan, or on a plan that allows it, allow billed overage in Billing → Usage (Free plan: only an upgrade) |
 | `policy/missing` | the wallet has no policy (403 at signing) | ask the user to open the wallet page; do not retry |
 | `policy/x402-no-exact-accept` | the seller only offers an x402 payment scheme the wallet cannot settle yet (e.g. `upto`) — a current limit of the wallet, not a budget problem | do not retry; pick another provider and tell the user |
-| `policy/x402-…` | the seller's x402 offer cannot be paid (unreachable, malformed, invalid recipient, wrong asset or chain, above `maxAmount`) | pick another provider |
+| `policy/x402-…` | the seller's x402 offer cannot be paid (unreachable, malformed, invalid recipient, wrong currency or network, above `maxAmount`) | pick another provider |
 | `policy/terms-not-accepted` | the organization has not accepted Keyban's terms yet; the welcome offer can't pay until then | ask the user to accept the terms in the Keyban dashboard (the welcome flow shows them), then retry; do not suggest funding the wallet for this |
 
 A destination refused with `mission` as scope is the mission's list; with
@@ -562,14 +561,13 @@ threshold, and never route a payment around a destination rule.
   key. Once the agent's first key is registered, at its first connection,
   Keyban cannot add, replace or remove a signer of the wallet, and no wallet
   tool or admin tool changes the agent's key. Keyban's admin key can
-  upgrade the agent wallet's contract, and an upgrade can change any of its
-  rules. Every upgrade is public on the blockchain.
+  upgrade the agent wallet, and an upgrade can change any of its
+  rules. Every upgrade is public.
 - If the key share or the API key may have leaked, ask the user to pause the
   wallet now with the emergency stop, then to take the funds out as
   https://docs.keyban.io/solutions/agent-wallet/security/agent-wallets.md#moving-the-funds-out-of-a-wallet
   describes. Each of its steps is the user's to ask for, as in "Limits belong
-  to the user"; the USDC balance leaves with
-  `keyban wallet transfer-usdc`, which the user runs: no wallet tool sends USDC. Pausing alone does not revoke the wallet's API key. What a
+  to the user". Pausing alone does not revoke the wallet's API key. What a
   leak gives, and what to do:
   https://docs.keyban.io/solutions/agent-wallet/security/agent-wallets.md#what-a-leaked-credential-gives-an-attacker.
 - A wallet's file lost once the agent's first key is registered cannot be

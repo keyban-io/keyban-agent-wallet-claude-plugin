@@ -1,21 +1,21 @@
 # Keyban Agent Wallet for Claude
 
-This plugin gives Claude a Keyban Agent Wallet: a USDC wallet owned by the
+This plugin gives Claude a Keyban Agent Wallet: a wallet owned by the
 agent, whose spending policy Keyban enforces before it signs (per-payment cap,
 daily, weekly and monthly budgets, destination rules, and a threshold above
 which a human must approve). With it Claude can pay online services that charge
 through x402, read its balance and spending, wait for a person's approval, and
 draft and run budgeted missions.
 
-This repository is generated from Keyban's sources on each release of
+This repository is generated from Keyban's sources at a release of
 [`@keyban/cli`](https://www.npmjs.com/package/@keyban/cli): do not edit it by
 hand.
 
 ## What it holds
 
 - `.mcp.json`: the local MCP server `agent-wallet`, run as
-  `npx -y @keyban/cli@0.9.0 mcp`. The version is pinned; each CLI release
-  publishes a new plugin version.
+  `npx -y @keyban/cli@0.10.0 mcp`. The version is pinned: a newer CLI comes
+  with a new plugin version.
 - `skills/keyban-agent-wallet/SKILL.md`: the operating guide Claude follows to
   use the wallet, and to set one up when the user has none yet.
 
@@ -25,7 +25,7 @@ hand.
    first wallet.
 2. On the wallet page, **Connect the agent** gives the line that installs the
    wallet on this machine; give it to Claude.
-3. Fund the wallet with USDC, or use the welcome offer, and accept Keyban's terms.
+3. Fund the wallet, or use the welcome offer, and accept Keyban's terms.
 
 Guide: https://docs.keyban.io/solutions/agent-wallet/introduction
 
@@ -56,7 +56,8 @@ Guide: https://docs.keyban.io/solutions/agent-wallet/introduction
   and finding where an installation fails.
 - **Stored**: by Keyban; the wallet's key share stays on your machine.
 - **Shared**: with the x402 sellers you pay (the payment and its request only),
-  and the blockchain the wallet runs on, which makes its transactions public.
+  and the public payment network the wallet runs on, where its payments can be
+  seen by anyone.
 - **Retention, rights and contact**: see Keyban's privacy policy,
   https://www.keyban.io/en/privacy-policy/, or write to dpo@keyban.io.
 

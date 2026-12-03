@@ -1,8 +1,8 @@
 {
   "name": "keyban-agent-wallet",
   "displayName": "Keyban Agent Wallet",
-  "version": "0.9.0",
-  "description": "Give Claude its own USDC wallet, bounded by a spending policy Keyban enforces server-side: pay x402 services, read balance and spending, wait for a human's approval, and run budgeted missions.",
+  "version": "0.10.0",
+  "description": "Give Claude its own wallet, bounded by a spending policy Keyban enforces server-side: pay x402 services, read balance and spending, wait for a human's approval, and run budgeted missions.",
   "author": {
     "name": "Keyban",
     "email": "support@keyban.io",
@@ -11,7 +11,7 @@
   "homepage": "https://docs.keyban.io/solutions/agent-wallet/introduction",
   "repository": "https://github.com/keyban-io/keyban-agent-wallet-claude-plugin",
   "license": "Apache-2.0",
-  "keywords": ["wallet", "payments", "x402", "usdc", "agent", "keyban"],
+  "keywords": ["wallet", "payments", "x402", "agent", "keyban"],
   "icon": ".claude-plugin/icon.png",
   "privacyPolicyUrl": "https://www.keyban.io/en/privacy-policy/",
   "supportUrl": "mailto:support@keyban.io",
